@@ -28,7 +28,8 @@ Beyond pooled accuracy, the paper uses a multi-dimensional evaluation that separ
 
 ### Main findings
 
-- Feature-engineered ML and tabular foundation models achieve the strongest overall predictive performance, though gains over simple statistical baselines are modest: data-driven models reduce NRMSE in **72%** of maize countries and **78%** of wheat countries (median reductions **8.8%** and **11.9%**).
+- Feature-engineered ML and tabular foundation models achieve the strongest overall predictive performance. The process-based baseline is LPJmL with a region-wise affine calibration (y = α + βP), fit on training years only and refit at each walk-forward origin.
+- Country-level gains are a retrospective comparison. For each country, the lowest test-period NRMSE among data-driven models is compared with the lowest among traditional baselines (Trend, Average, or affine-calibrated LPJmL), after the five-year walk-forward evaluation. Data-driven models reduce NRMSE in **64%** of maize countries and **70%** of wheat countries (median reductions **4.4%** and **6.0%**).
 - Across all paradigms, **spatial** prediction is substantially easier than **temporal** and **anomaly** prediction.
 - Data-driven models markedly improve temporal and anomaly prediction over statistical baselines, yet accurately forecasting **year-to-year** yield variability remains challenging.
 - Progress at scale will depend more on better characterization of the environmental and management factors that drive inter-annual variability than on paradigm choice alone.
