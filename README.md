@@ -28,8 +28,7 @@ Beyond pooled accuracy, the paper uses a multi-dimensional evaluation that separ
 
 ### Main findings
 
-- Feature-engineered ML and tabular foundation models achieve the strongest overall predictive performance. The process-based baseline is LPJmL with a region-wise affine calibration (y = α + βP), fit on training years only and refit at each walk-forward origin.
-- Country-level gains are a retrospective comparison. For each country, the lowest test-period NRMSE among data-driven models is compared with the lowest among traditional baselines (Trend, Average, or affine-calibrated LPJmL), after the five-year walk-forward evaluation. Data-driven models reduce NRMSE in **64%** of maize countries and **70%** of wheat countries (median reductions **4.4%** and **6.0%**).
+- Feature-engineered ML and tabular foundation models achieve the strongest overall predictive performance, though gains over simple statistical baselines are modest: data-driven models reduce NRMSE in **64%** of maize countries and **70%** of wheat countries (median reductions **4.4%** and **6.0%**).
 - Across all paradigms, **spatial** prediction is substantially easier than **temporal** and **anomaly** prediction.
 - Data-driven models markedly improve temporal and anomaly prediction over statistical baselines, yet accurately forecasting **year-to-year** yield variability remains challenging.
 - Progress at scale will depend more on better characterization of the environmental and management factors that drive inter-annual variability than on paradigm choice alone.
@@ -64,10 +63,17 @@ poetry run python cybench/runs/run_experiments.py \
 
 | Resource | URL |
 |----------|-----|
+| Modeling paper | [arXiv:2611.19330](https://arxiv.org/abs/2611.19330) |
 | Results dashboard | https://wur-ai.github.io/AgML-CY-Bench-dashboard/ |
 | AgML | https://www.agml.org/ |
 | CY-Bench dataset (ESSD) | https://essd.copernicus.org/articles/18/3997/2026/ |
 | Dataset release | https://doi.org/10.5281/zenodo.11502142 |
 | Dataset / data-prep repository | https://github.com/WUR-AI/AgML-CY-Bench |
 
-A citation for this modeling paper will be added when a preprint or proceedings version is available. Please cite the [CY-Bench dataset paper](https://essd.copernicus.org/articles/18/3997/2026/) when using the data.
+## Citation
+
+If you use the modeling code, benchmark results, or dashboard, please cite:
+
+Kallenberg, M., Janz, P., Jörges, C., Saxena, V., Poudel, P., Rafi, M. M., & Athanasiadis, I. N. (2026). *Benchmarking the State of AI for Crop Yield Forecasting: A Global Assessment Across Modeling Paradigms*. [arXiv:2611.19330](https://arxiv.org/abs/2611.19330). Accepted at ACM SIGKDD 2027.
+
+If you use the underlying yield or predictor data, please also cite the [CY-Bench dataset paper](https://essd.copernicus.org/articles/18/3997/2026/).
