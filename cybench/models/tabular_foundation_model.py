@@ -32,6 +32,31 @@ class TabularRegressor(Protocol):
     def predict(self, X: npt.NDArray[Any], *args: Any, **kwargs: Any) -> npt.NDArray[Any]: ...
 
 
+def _use_cpu_when_cuda_is_unavailable(model: TabularFoundationModel) -> None:
+    """Stored TabDPT checkpoints keep device=cuda. CPU inference must not."""
+    try:
+        import torch
+    except ImportError:
+        return
+    if torch.cuda.is_available():
+        return
+    model.device = "cpu"
+    model.allow_cpu_fallback = True
+    estimator = getattr(model, "estimator", None)
+    if estimator is None:
+        return
+    if hasattr(estimator, "device"):
+        estimator.device = "cpu"
+    if hasattr(estimator, "device_"):
+        estimator.device_ = torch.device("cpu")
+    for obj in (estimator, getattr(estimator, "model", None)):
+        if obj is not None and getattr(obj, "use_flash", False):
+            obj.use_flash = False
+    inner = getattr(estimator, "model", None)
+    if inner is not None and hasattr(inner, "to"):
+        inner.to("cpu")
+
+
 def _resolve_device(device: str) -> str:
     if device != "auto":
         return device
@@ -423,7 +448,9 @@ class TabularFoundationModel(BaseModel):
 
     @classmethod
     def load(cls, model_path: str, name: str) -> TabularFoundationModel:
-        return load_pickle(model_path, name)
+        model = load_pickle(model_path, name)
+        _use_cpu_when_cuda_is_unavailable(model)
+        return model
 
 
 def _predict_in_batches(

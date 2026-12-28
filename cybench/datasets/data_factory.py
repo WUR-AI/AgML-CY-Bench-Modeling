@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import copy
 import logging
 import os
 from functools import reduce
@@ -56,9 +57,25 @@ class DataFactory:
                     years.add(int(year))
         return years
 
-    def build(self, *, normalizer_fit_years: list[int] | None = None) -> BaseDataset:
+    def build(
+        self,
+        *,
+        normalizer_fit_years: list[int] | None = None,
+        fitted_normalizer: Normalizer | None = None,
+    ) -> BaseDataset:
+        """Build the dataset.
+
+        ``fitted_normalizer`` applies an already-fitted normalizer and does not
+        re-estimate its parameters. The dataset cache is skipped in that case:
+        the cache key does not record those parameters, so reading or writing it
+        could mix a refit dataset with a frozen one.
+        """
         # Caching Strategy: Check existing
-        use_cache = getattr(self.cfg, 'use_cache', False)
+        use_cache = getattr(self.cfg, "use_cache", False) and fitted_normalizer is None
+        if fitted_normalizer is not None and getattr(self.cfg, "use_cache", False):
+            log.info(
+                "Skipping dataset cache because a pre-fitted normalizer was supplied."
+            )
         use_memory_optimization = getattr(self.cfg, 'use_memory_optimization', True)
         cache_dir = os.path.join(PATH_DATA_DIR, "cache")
 
@@ -122,23 +139,37 @@ class DataFactory:
                     for x, df_temporal_cn in dfs_x_cn.items():
                         dfs_x[x] = pd.concat([dfs_x[x], df_temporal_cn], axis=0)
 
-        normalizer = getattr(self.cfg, 'normalizer', None)
-        if normalizer is not None:
-            normalizer = Normalizer(self.cfg.normalizer)
-            if normalizer.name == "fit":
-                if normalizer_fit_years is not None:
-                    log.info(
-                        "Fitting normalizer on years %s (excluding screening test block)",
-                        normalizer_fit_years,
+        normalizer: Normalizer | None
+        if fitted_normalizer is not None:
+            raw_features = fitted_normalizer.feature_cfg
+            if not isinstance(raw_features, dict):
+                raw_features = cast(dict[str, Any], OmegaConf.to_container(raw_features, resolve=True))
+            normalizer = Normalizer(
+                {
+                    "name": "fitted",
+                    "features": copy.deepcopy(raw_features),
+                }
+            )
+            log.info("Applying pre-fitted normalizer (parameters are not re-estimated).")
+            dfs_x = normalizer.normalize(dfs_x)
+        else:
+            normalizer = getattr(self.cfg, "normalizer", None)
+            if normalizer is not None:
+                normalizer = Normalizer(self.cfg.normalizer)
+                if normalizer.name == "fit":
+                    if normalizer_fit_years is not None:
+                        log.info(
+                            "Fitting normalizer on years %s (excluding screening test block)",
+                            normalizer_fit_years,
+                        )
+                    dfs_x = normalizer.fit_normalize(
+                        dfs_x,
+                        fit_years=normalizer_fit_years,
+                        non_temporal_fit_df=non_temporal_fit_df,
                     )
-                dfs_x = normalizer.fit_normalize(
-                    dfs_x,
-                    fit_years=normalizer_fit_years,
-                    non_temporal_fit_df=non_temporal_fit_df,
-                )
-                normalizer.name = "fitted"
-            else:
-                dfs_x = normalizer.normalize(dfs_x)
+                    normalizer.name = "fitted"
+                else:
+                    dfs_x = normalizer.normalize(dfs_x)
 
         if self.cfg.framework == "torch":
             import torch

@@ -269,6 +269,11 @@ slurm_setup() {
   export PYTHONPATH="${REPO_ROOT}:${PYTHONPATH:-}"
   cd "${REPO_ROOT}"
   setup_pytorch_cuda_libs
+  # CPython writes __pycache__ next to the source. On Lustre, two jobs importing
+  # the same module deadlock in the client (wait_on_page_bit / cl_sync_io_wait).
+  # Keep bytecode on node-local disk instead.
+  export PYTHONPYCACHEPREFIX="/tmp/cybench-pyc-${SLURM_JOB_ID:-$$}"
+  mkdir -p "${PYTHONPYCACHEPREFIX}"
 }
 
 # Pip-installed CUDA wheels (nvidia-*) are not on the default loader path.
