@@ -1,0 +1,45 @@
+cybench.evaluation package
+==========================
+
+Submodules
+----------
+
+cybench.evaluation.aggregated\_metrics module
+---------------------------------------------
+
+.. automodule:: cybench.evaluation.aggregated_metrics
+   :members:
+   :undoc-members:
+   :show-inheritance:
+
+cybench.evaluation.eval module
+------------------------------
+
+.. automodule:: cybench.evaluation.eval
+   :members:
+   :undoc-members:
+   :show-inheritance:
+
+cybench.evaluation.temporal\_bootstrap module
+---------------------------------------------
+
+.. automodule:: cybench.evaluation.temporal_bootstrap
+   :members:
+   :undoc-members:
+   :show-inheritance:
+
+cybench.evaluation.temporal\_null module
+----------------------------------------
+
+.. automodule:: cybench.evaluation.temporal_null
+   :members:
+   :undoc-members:
+   :show-inheritance:
+
+Module contents
+---------------
+
+.. automodule:: cybench.evaluation
+   :members:
+   :undoc-members:
+   :show-inheritance:
