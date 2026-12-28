@@ -13,7 +13,6 @@ if _thread_count is not None:
     ):
         os.environ.setdefault(_blas_var, _thread_count)
 
-import sys
 from pathlib import Path
 from typing import cast
 
@@ -59,7 +58,6 @@ from cybench.util.validation import (
     get_splits,
 )
 from cybench.config import KEY_COUNTRY, KEY_LOC, KEY_YEAR, KEY_TARGET
-from cybench.models.twso_model import TwsoNotApplicableError
 
 # init logger
 log = logging.getLogger(__name__)
@@ -87,13 +85,11 @@ def _model_target(cfg) -> str:
 
 
 def _maybe_drop_temporal_for_standalone_models(cfg) -> None:
-    """Standalone baselines (average yield, LPJmL) do not use time-series predictors."""
+    """Standalone baselines (average yield, trend) do not use time-series predictors."""
     target = _model_target(cfg)
     standalone_markers = (
         "AverageYieldModel",
         "TrendModel",
-        "LpjmlBiasCorrectedModel",
-        "TwsoBiasCorrectedModel",
     )
     if not any(marker in target for marker in standalone_markers):
         return
@@ -331,22 +327,11 @@ def main(cfg):
 
             # create, fit final model and predict test
             model = instantiate(model_cfg)
-            try:
-                fit_info = _fit_model(
-                    model,
-                    train_dataset,
-                    walk_forward_nn=is_walk_forward and _is_torch_model(model_cfg),
-                )
-            except TwsoNotApplicableError as exc:
-                if cfg.validation.name == "screening":
-                    log.warning(
-                        "[SKIP] TWSO screening not applicable for %s/%s: %s",
-                        cfg.dataset.crop.name,
-                        cfg.dataset.country,
-                        exc,
-                    )
-                    sys.exit(0)
-                raise
+            fit_info = _fit_model(
+                model,
+                train_dataset,
+                walk_forward_nn=is_walk_forward and _is_torch_model(model_cfg),
+            )
             test_preds, pred_info = model.predict(test_dataset)
 
             # save preds, model, ...

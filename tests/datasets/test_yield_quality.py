@@ -207,7 +207,7 @@ def test_yield_quality_settings_from_hydra_config():
 
     with initialize(version_base=None, config_path="../../cybench/conf/dataset"):
         cfg = compose(
-            config_name="assess_yield_quality",
+            config_name="default",
             overrides=["target.quality.outlier_threshold=4.5"],
         )
 
@@ -233,7 +233,7 @@ def test_configured_yield_quality_settings_reads_yield_yaml():
 def test_filter_samples_from_target_hydra_override():
     with initialize(version_base=None, config_path="../../cybench/conf/dataset"):
         cfg = compose(
-            config_name="visualize_yield_quality",
+            config_name="default",
             overrides=["target.filter_samples=[flag_consecutive_yield,flag_area_outlier]"],
         )
     assert filter_samples_from_target(cfg) == [FLAG_CONSECUTIVE, FLAG_AREA]
@@ -341,46 +341,6 @@ def test_apply_yield_quality_filter_drops_flagged_rows(tmp_path):
     assert n_removed == 1
     assert len(filtered) == 1
     assert filtered.iloc[0][KEY_LOC] == "XX02"
-
-
-def test_run_yield_quality_visualizations(tmp_path):
-    from data_preparation.visualize_yield_quality import run_yield_quality_visualizations
-
-    crop, country = "wheat", "ES"
-    data_root = tmp_path / crop / country
-    data_root.mkdir(parents=True)
-    yield_file = data_root / f"yield_{crop}_{country}.csv"
-    years = np.arange(2010, 2020)
-    yields = np.full(len(years), 5.0)
-    yields[5] = 50.0
-    pd.DataFrame(
-        {
-            "crop_name": [crop] * len(years),
-            "country_code": [country] * len(years),
-            KEY_LOC: ["ES241"] * len(years),
-            "harvest_year": years,
-            KEY_TARGET: yields,
-        }
-    ).to_csv(yield_file, index=False)
-
-    settings = configured_yield_quality_settings()
-    build_yield_quality_file(
-        yield_file,
-        data_root / f"yield_quality_{crop}_{country}.csv",
-        settings=settings,
-    )
-
-    out_root = tmp_path / "viz"
-    paths = run_yield_quality_visualizations(
-        tmp_path,
-        [crop],
-        settings=settings,
-        output_root=out_root,
-        countries=[country],
-        only_if_flagged=True,
-    )
-    assert paths
-    assert (out_root / f"yield_quality_{crop}_{country}.png").is_file()
 
 
 def test_data_factory_applies_yield_quality_filter(caplog, monkeypatch):

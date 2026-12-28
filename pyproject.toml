@@ -1,7 +1,7 @@
 [tool.poetry]
 name = "cybench"
 version = "0.0.0"
-description = "A dataset and benchmark for subnational crop yield forecasting, with coverage of major crop growing countries of the world for maize and wheat"
+description = "Modeling and evaluation package for the CY-Bench subnational crop yield forecasting benchmark"
 authors = ["AgML <agmlcybench@gmail.com>"]
 license = "EUPL"
 readme = "README.md"

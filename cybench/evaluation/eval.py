@@ -47,7 +47,7 @@ def _finite_prediction_mask(
     y_true: npt.NDArray[Any],
     y_pred: npt.NDArray[Any],
 ) -> npt.NDArray[np.bool_]:
-    """Rows where both observed and predicted yield are finite (e.g. skip missing TWSO)."""
+    """Rows where both observed and predicted yield are finite."""
     y_true = np.asarray(y_true, dtype=float)
     y_pred = np.asarray(y_pred, dtype=float)
     return np.isfinite(y_true) & np.isfinite(y_pred)

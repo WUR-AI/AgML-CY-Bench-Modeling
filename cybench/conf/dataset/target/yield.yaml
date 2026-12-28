@@ -5,14 +5,8 @@ name: yield
 # Yield quality filtering — see cybench/datasets/yield_quality.py
 #
 # quality: parameters for generating yield_quality_* CSV flags
-#   Regenerate after changes:
-#     poetry run python data_preparation/assess_yield_quality.py
-#   Hydra override example:
-#     poetry run python data_preparation/assess_yield_quality.py target.quality.outlier_threshold=4.5
-#
-# filter_samples: flag columns to drop at training time and to plot in
-#   visualize_yield_quality / assess_yield_quality (visualize.enabled).
-#   null → no training filter; viz plots all flag types.
+# filter_samples: flag columns to drop at training time
+#   null → no training filter
 
 quality:
   # Polyfit outlier detection (yield: high only; area: both directions)
@@ -23,7 +17,7 @@ quality:
   consecutive_threshold_factor: 0.005
   consecutive_min_years: 5
 
-  # Year cutoff for usable-sample statistics in assess_yield_quality.py
+  # Year cutoff for usable-sample statistics
   min_usable_year: 2000
 
 filter_samples:
