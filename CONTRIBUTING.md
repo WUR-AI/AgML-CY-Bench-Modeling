@@ -27,6 +27,8 @@ poetry run python cybench/runs/run_experiments.py \
   experiment.device=cpu experiment.n_repetitions=1
 ```
 
+Walk-forward needs `validation.frozen_screening_dir` pointing at the screening split folder with `optimal_model.yaml`. Pool the yearly predictions with `cybench/runs/score_walk_forward.py` to compute temporal and anomaly scores.
+
 ## Join the AgML team
 
 If you have not yet joined the AgML team, please send an email to agml+join@mail.agml.org.

@@ -175,8 +175,11 @@ def main(cfg):
                 "validation=walk_forward requires validation.frozen_screening_dir "
                 "pointing to the screening split folder with optimal_*.yaml files."
             )
+        frozen_path = Path(str(frozen_dir))
+        if not frozen_path.is_absolute():
+            frozen_path = Path(HydraConfig.get().runtime.cwd) / frozen_path
         frozen_model_cfg, frozen_fs_cfg, frozen_E_star = load_frozen_screening_artifacts(
-            frozen_dir
+            frozen_path
         )
         frozen_model_cfg = remove_search_keys(frozen_model_cfg)
         log.info(

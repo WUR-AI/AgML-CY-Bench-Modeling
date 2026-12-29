@@ -2,7 +2,7 @@
 
 Modeling and evaluation package for CY-Bench, the subnational crop-yield forecasting benchmark.
 
-The published yield and predictor tables live on Zenodo ([concept DOI 10.5281/zenodo.11502142](https://doi.org/10.5281/zenodo.11502142)). Dataset construction and data cards stay in [WUR-AI/AgML-CY-Bench](https://github.com/WUR-AI/AgML-CY-Bench). The KDD paper snapshot of the earlier modeling tree is tagged [`kdd-paper`](https://github.com/WUR-AI/AgML-CY-Bench-Modeling/releases/tag/kdd-paper).
+The published yield and predictor tables live on Zenodo ([concept DOI 10.5281/zenodo.11502142](https://doi.org/10.5281/zenodo.11502142)). Dataset construction and data cards stay in [WUR-AI/AgML-CY-Bench](https://github.com/WUR-AI/AgML-CY-Bench). The KDD paper snapshot of the earlier modeling tree is tagged [`kdd-paper`](https://github.com/WUR-AI/AgML-CY-Bench-Modeling/releases/tag/kdd-paper). Published paper results are on the [dashboard](https://wur-ai.github.io/AgML-CY-Bench-dashboard/).
 
 This repository contains the dataset loaders, implemented models, Hydra configs, and the screening / walk-forward runner.
 
@@ -33,18 +33,29 @@ poetry run python cybench/runs/run_experiments.py \
   experiment.device=cpu experiment.n_repetitions=1
 ```
 
-Screening and walk-forward use the same entry point:
+Screening and walk-forward use the same entry point. Walk-forward reuses the frozen screening artifacts, so `validation.frozen_screening_dir` must point at the screening split folder that contains `optimal_model.yaml`:
 
 ```bash
 poetry run python cybench/runs/run_experiments.py \
   dataset/crop=maize dataset.country=NL model=ridge \
   dataset/temporal=feature_design validation=screening \
-  experiment.device=cpu
+  experiment.device=cpu experiment.n_repetitions=1
+
+# Hydra writes that folder under the screening run, for example:
+# ../output/baselines/maize_NL_ridge_screening_eos_<timestamp>/2016_2017_2018_2019_2020/
 
 poetry run python cybench/runs/run_experiments.py \
   dataset/crop=maize dataset.country=NL model=ridge \
   dataset/temporal=feature_design validation=walk_forward \
-  experiment.device=cpu
+  validation.frozen_screening_dir=../output/baselines/<screening_run>/2016_2017_2018_2019_2020 \
+  experiment.device=cpu experiment.n_repetitions=1
+```
+
+The runner scores each forecast year separately, so temporal and anomaly skill are undefined on a single-year split. After walk-forward finishes, pool the years:
+
+```bash
+poetry run python cybench/runs/score_walk_forward.py \
+  ../output/baselines/<walk_forward_run>
 ```
 
 Reported scores cover overall, spatial, temporal, and anomaly skill.
