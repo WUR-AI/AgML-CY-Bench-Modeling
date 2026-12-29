@@ -17,6 +17,7 @@ from __future__ import annotations
 import argparse
 import re
 from pathlib import Path
+from warnings import warn
 from typing import Any, cast
 
 import pandas as pd
@@ -94,6 +95,7 @@ def score_walk_forward_run(
     run_dir: Path | str,
     *,
     seed: int | None = None,
+    allow_partial: bool = False,
 ) -> dict[str, Any]:
     root = Path(run_dir)
     if not root.is_dir():
@@ -106,6 +108,28 @@ def score_walk_forward_run(
         if seed not in seeds:
             raise ValueError(f"Seed {seed} not found in {root}; available seeds: {seeds}")
         seeds = [seed]
+
+    plan_path = root / "walk_forward_plan.yaml"
+    if plan_path.is_file():
+        plan = OmegaConf.load(plan_path)
+        years = sorted(set(plan.years))
+        expected_seeds = sorted(set(seeds) | set(plan.seeds)) if seed is None else seeds
+    else:
+        years = sorted(
+            int(path.name) for path in root.iterdir()
+            if path.is_dir() and _YEAR_DIR.fullmatch(path.name)
+        )
+        expected_seeds = seeds
+
+    missing = [
+        f"{year}/{run_seed}" for year in years for run_seed in expected_seeds
+        if not (root / str(year) / str(run_seed) / "test_preds.csv").is_file()
+    ]
+    if missing:
+        message = f"Missing walk-forward predictions for year/seed: {', '.join(missing)}"
+        if not allow_partial:
+            raise ValueError(f"{message}. Pass --allow-partial to score available predictions.")
+        warn(message, stacklevel=2)
 
     model_col = model_column_from_run(root)
     by_seed: dict[int, dict[str, Any]] = {}
@@ -156,6 +180,7 @@ def main(argv: list[str] | None = None) -> int:
     )
     parser.add_argument("run_dir", type=Path, help="Walk-forward Hydra run directory")
     parser.add_argument("--seed", type=int, default=None, help="Score one seed only")
+    parser.add_argument("--allow-partial", action="store_true", help="Score available years and seeds")
     parser.add_argument(
         "--output-dir",
         type=Path,
@@ -164,7 +189,7 @@ def main(argv: list[str] | None = None) -> int:
     )
     args = parser.parse_args(argv)
 
-    result = score_walk_forward_run(args.run_dir, seed=args.seed)
+    result = score_walk_forward_run(args.run_dir, seed=args.seed, allow_partial=args.allow_partial)
     output_dir = args.output_dir or Path(args.run_dir)
     write_score_outputs(result, output_dir)
     print(format_report_metrics(result["metrics"]))

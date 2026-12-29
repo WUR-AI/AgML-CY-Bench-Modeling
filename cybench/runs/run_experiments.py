@@ -201,11 +201,20 @@ def main(cfg):
             test_years,
         )
 
-    for train_test_split in get_splits(cfg=cfg.validation,
-                                       which="test",
-                                       dataset_years=dataset.years,
-                                       seed=cfg.experiment.seed
-                                       ):
+    splits = get_splits(
+        cfg=cfg.validation, which="test", dataset_years=dataset.years, seed=cfg.experiment.seed
+    )
+    if is_walk_forward:
+        splits = list(splits)
+        OmegaConf.save(
+            OmegaConf.create({
+                "years": [int(year) for _, test_years in splits for year in test_years],
+                "seeds": list(range(cfg.experiment.seed, cfg.experiment.seed + cfg.experiment.n_repetitions)),
+            }),
+            Path(run_output_dir) / "walk_forward_plan.yaml",
+        )
+
+    for train_test_split in splits:
         train_years, test_years = train_test_split
         log.info(f"== Split Test: {test_years} ==")
         train_dataset, test_dataset = dataset.split_on_years(years_split=train_test_split)

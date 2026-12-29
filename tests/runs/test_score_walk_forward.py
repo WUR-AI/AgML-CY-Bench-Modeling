@@ -81,3 +81,23 @@ def test_write_score_outputs(tmp_path):
 def test_score_walk_forward_run_missing_preds(tmp_path):
     with pytest.raises(ValueError, match="No walk-forward predictions"):
         score_walk_forward_run(tmp_path)
+
+
+def test_score_walk_forward_run_checks_legacy_year_directories(tmp_path):
+    run_dir = _make_run(tmp_path)
+    (run_dir / "2020" / "42" / "test_preds.csv").unlink()
+    with pytest.raises(ValueError, match="2020/42"):
+        score_walk_forward_run(run_dir)
+
+
+def test_score_walk_forward_run_checks_planned_years_and_seeds(tmp_path):
+    run_dir = _make_run(tmp_path)
+    OmegaConf.save(
+        OmegaConf.create({"years": [2018, 2019, 2020, 2021], "seeds": [42, 43]}),
+        run_dir / "walk_forward_plan.yaml",
+    )
+    with pytest.raises(ValueError, match="2018/43.*2021/42"):
+        score_walk_forward_run(run_dir)
+    with pytest.warns(UserWarning, match="2021/42"):
+        result = score_walk_forward_run(run_dir, seed=42, allow_partial=True)
+    assert result["metrics"]["n_years"] == 3

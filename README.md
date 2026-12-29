@@ -59,6 +59,9 @@ poetry run python cybench/runs/score_walk_forward.py \
 ```
 
 Reported scores cover overall, spatial, temporal, and anomaly skill.
+The scorer checks the planned year–seed pairs for new runs and the year
+directories and seeds present in older runs. Pass `--allow-partial` to score
+available predictions when a run is incomplete.
 
 ## Citation
 
